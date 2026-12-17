@@ -20,6 +20,7 @@ When a fixed format conflicts with these limits, keep the format's structure. He
 - Use a past participle only as an adjective or in a permitted passive (see Voice).
 - Do not use perfect tenses. Write "We received", not "We have received".
 - Do not use progressive tenses. Use an "-ing" word only as a technical noun or as part of one.
+- Exception: in messages to the user, use the present progressive to report an action in progress now. Write "I am fixing the test", not "I fix the test". Do not use it in documentation.
 - Use the auxiliaries "will", "can", "must", and "do" when needed.
 
 **Voice**
