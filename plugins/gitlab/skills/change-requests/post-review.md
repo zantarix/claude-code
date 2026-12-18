@@ -1,11 +1,4 @@
----
-name: post-mr-review
-description: |-
-  Reconcile a prior code review against the current branch state, then publish it to the
-  GitLab MR as a single batched review: inline diff comments for findings in files the MR
-  changed, and a summary comment (table + findings in untouched files) for the rest.
-  Use after a review's fixes have been applied and you want to post the review to the MR.
----
+# Post a review to a GitLab merge request
 
 Publish an existing review (e.g. `.reviews/<session>/review.md`) to the current branch's
 GitLab merge request as one cohesive review.
@@ -109,7 +102,7 @@ sanity-check.
 
 For each, `mcp__gitlab__manage_draft_notes` action `create` with a `position`:
 
-```
+```text
 position: {
   base_sha, start_sha, head_sha,   # from Step 1
   old_path: "<file>",              # always pass both paths
@@ -162,7 +155,7 @@ One `create` with **no** `position`. Include:
 
 End with the attribution sign-off required by the org agent-role rule:
 
-```
+```text
 ---
 :robot: Submitted by Claude Code on behalf of this user.
 ```

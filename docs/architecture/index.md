@@ -22,7 +22,7 @@ Each ADR describes the context behind a decision, the decision itself, the alter
 
 Specifications whose subject spans more than one theme sit here rather than inside any of them.
 
-* [Ticket-to-Merge Workflow](ticket-workflow.md) - how the shipped skills compose from a ticket reference to an open pull or merge request, and the sequencing constraints that path imposes on purpose.
+* [Work-Item-to-Merge Workflow](work-item-workflow.md) - how the shipped skills compose from a work item reference to an open pull or merge request, and the sequencing constraints that path imposes on purpose.
 
 # Related Projects
 

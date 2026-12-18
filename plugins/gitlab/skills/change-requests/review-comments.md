@@ -1,7 +1,4 @@
----
-name: mr-review-comments
-description: Fetch open MR review comments with resolution status for the current branch.
----
+# Read the review comments of a GitLab merge request
 
 Fetch all review comments and discussion threads for the current branch's MR, grouped by
 resolved/unresolved. Captures both diff-attached comments and general MR-level threads.
@@ -22,7 +19,7 @@ Get the project path from the remote. Use it as `project_id` in all MCP calls be
 git remote get-url origin | sed -E 's#^(https?://[^/]+/|ssh://([^@/]+@)?[^/]+/|[^@/]+@[^:]+:)##; s#\.git$##'
 ```
 
-```
+```text
 mcp__gitlab__browse_merge_requests
   action: list
   project_id: <project path>
@@ -57,7 +54,7 @@ unresolved first.
 
 ## Output format
 
-```
+```text
 ## Open review comments (N)
 
 1. [path/to/file.rs:42] username: <diff comment body>

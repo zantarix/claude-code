@@ -3,7 +3,7 @@ type: Overview
 title: Orchestration
 description: How this marketplace's plugins coordinate multi-agent work today — remit-aware review fan-out under a cost cap, sole-writer delegation enforced by a hook, and human authorisation gates.
 tags: [orchestration, subagents, review, human-gates, hooks]
-generated: { by: architecture-curator/claude-opus-5-5, at: 2026-10-23T11:15:49Z }
+generated: { by: architecture-curator/claude-opus-5-5, at: 2026-12-18T11:58:55Z }
 status: stable
 ---
 
@@ -37,8 +37,9 @@ whether to proceed or constrain. A small scope — roughly 10 changed files or 5
 changed lines — skips phase 1 entirely and reviews the whole scope once per
 reviewer. Findings return schema-validated, and the workflow renders `review.md`
 deterministically rather than having a model transcribe it, because that document
-is a downstream contract: `github:create-pull-request` posts it verbatim and
-`gitlab:post-mr-review` parses it structurally.
+is a downstream contract: each forge's `post-review` operation, under the
+[Change Request Contract](../components/change-request-contract.md), parses it
+structurally to post it as one review.
 
 Two as-built details the decision does not mention. The script ships as a plugin
 workflow component, `plugins/zantarix/workflows/review-fanout.js`, which the skill

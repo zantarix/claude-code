@@ -2,8 +2,8 @@
 name: create-pull-request
 description: |-
   Create a GitHub pull request for the current branch, describing the changes made.
-  Adds a `Closes #N` line when the work implements a work item.
-  If /zantarix:review was run in this session and the session folder is known, posts the review.md file verbatim as a comment.
+  Adds the tracker's closing text when the work implements a work item.
+  If /zantarix:review was run in this session and the session folder is known, posts the review to the PR as one inline review through the `post-review` operation of `github:change-requests`.
   Use proactively whenever the user asks to create a PR or pull request.
 ---
 
@@ -27,9 +27,16 @@ Fall back to `main` if no upstream is configured.
 
 ## Step 2: Check whether a PR already exists
 
+Resolve the target repository from `gh`'s own default, and pass it as `-R` to every `gh` call
+below so nothing silently targets another remote (in a fork, `gh` may default to the upstream):
+
 ```bash
-gh pr list --head $(git branch --show-current) --json number,url
+gh repo view --json nameWithOwner --jq .nameWithOwner   # → OWNER/REPO
+gh pr list -R OWNER/REPO --head $(git branch --show-current) --json number,url
 ```
+
+If `gh` cannot pick a repository unambiguously (several remotes and `gh repo set-default --view`
+is empty), ask the user which one hosts the PR.
 
 If a PR already exists, report its URL to the user and stop — do not create a duplicate.
 
@@ -47,20 +54,20 @@ Use this to draft the PR title and body:
 - **Title**: Use the single commit's subject if there is only one; otherwise write a short summary that captures the overall theme.
 - **Summary**: 2–4 bullet points describing what changed and why.
 - **Test plan**: A brief markdown checklist of what was tested or verified (e.g. ran verify, reviewed output).
-- **Closes**: If this PR implements a specific issue, include a `Closes #N` line in the body so GitHub auto-closes the issue on merge. Infer the issue number from the plan or context — the user's request, the branch name, or earlier conversation. Omit if no work item is clearly associated.
+- **Closes**: If this PR implements a specific work item, follow the `work-item-auto-close` rule with GitHub as the forge. Add the closing text that the tracker's `auto-close` operation gives. Find the work item from the plan or context — the user's request, the branch name, or earlier conversation. Omit if no work item is clearly associated, or if the answer is "none".
 
 ## Step 4: Check for a session review
 
 Check whether `/zantarix:review` was run earlier in this conversation and the session folder path is already known from context (e.g. `.reviews/2026-05-29-200316/`). Do **not** scan the filesystem — `.reviews/` accumulates folders from many branches and sessions, so a filesystem search would pick up stale reviews.
 
-If the session folder is known, the review is at `<session>/review.md`. Read its full contents — it is already the finished review document and will be posted **verbatim** as a comment after PR creation. Do not summarise, paraphrase, or re-format it.
+If the session folder is known, the review is at `<session>/review.md`. Read its full contents — they will be handed to the `post-review` operation for posting after PR creation.
 
-If no session folder is known from this conversation, skip the comment step entirely.
+If no session folder is known from this conversation, skip the review step entirely.
 
 ## Step 5: Create the PR
 
 ```bash
-gh pr create \
+gh pr create -R OWNER/REPO \
   --title "<title>" \
   --base <target> \
   --body "$(cat <<'EOF'
@@ -73,7 +80,7 @@ gh pr create \
 
 - [ ] <item>
 
-Closes #<number>  ← replace with actual issue number; omit this line entirely if no work item is associated
+<closing text>  ← from the auto-close operation; omit this line entirely if there is none
 
 ---
 :robot: Submitted by Claude Code on behalf of this user.
@@ -84,23 +91,13 @@ EOF
 After the command succeeds, capture the PR number from the command output or by querying:
 
 ```bash
-gh pr list --head $(git branch --show-current) --json number,url | jq '.[0]'
+gh pr list -R OWNER/REPO --head $(git branch --show-current) --json number,url --jq '.[0]'
 ```
 
-## Step 6: Post the review as a comment (if found)
+## Step 6: Post the review (if found)
 
-If a `review.md` was found in Step 4, post its contents **verbatim** as a comment on the PR. The file already carries its own title and section headings — paste it exactly as written; do not add a wrapping header, summarise, paraphrase, truncate, re-classify findings, or restructure headings. The only permitted addition is the sign-off appended below it.
-
-```bash
-gh pr comment <number> --body "$(cat <<'EOF'
-<verbatim contents of review.md — pasted exactly, not summarised>
-
----
-:robot: Submitted by Claude Code on behalf of this user.
-EOF
-)"
-```
+If a `review.md` was found in Step 4, load the `github:change-requests` skill with the Skill tool and follow its `post-review` operation. Pass the repository, the new PR number, and the `<session>/review.md` path.
 
 ## Step 7: Report to the user
 
-Report the PR URL and number. If a review comment was posted, mention it. If there were Minor/Suggestions findings in the review that were not actioned, highlight them here so the user is aware.
+Report the PR URL and number. If a review was posted, mention it. If there were Minor/Suggestions findings in the review that were not actioned, highlight them here so the user is aware.

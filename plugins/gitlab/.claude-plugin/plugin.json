@@ -1,7 +1,7 @@
 {
 	"name": "gitlab",
 	"description": "Helpful skills for working with GitLab projects",
-	"dependencies": ["rules"],
+	"dependencies": ["rules", "zantarix"],
 	"author": {
 		"name": "Zantarix",
 		"email": "github@zantarix.com"
