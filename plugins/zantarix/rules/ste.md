@@ -21,7 +21,8 @@ When a fixed format conflicts with these limits, keep the format's structure. He
 - Do not use perfect tenses. Write "We received", not "We have received".
 - Do not use progressive tenses. Use an "-ing" word only as a technical noun or as part of one.
 - Exception: in messages to the user, use the present progressive to report an action in progress now. Write "I am fixing the test", not "I fix the test". Do not use it in documentation.
-- Use the auxiliaries "will", "can", "must", and "do" when needed.
+- Use the simple future for an action you plan to do later. Write "I will describe it after these edits", not "I describe it after these edits".
+- Use the auxiliaries "will", "can", "must", and "do".
 
 **Voice**
 
