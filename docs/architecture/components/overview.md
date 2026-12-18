@@ -3,7 +3,7 @@ type: Overview
 title: Components
 description: The kinds of thing a Zantarix plugin ships — skills, agents, rules, hooks, and workflows — what each is good for, how they reach a consumer project, and what each costs in context.
 tags: [components, plugins, skills, rules, agents, hooks, workflows, distribution]
-generated: { by: architecture-curator/claude-opus-5-5, at: 2026-10-25T02:27:52Z }
+generated: { by: architecture-curator/claude-opus-5-5, at: 2026-12-18T11:58:55Z }
 status: stable
 ---
 
@@ -15,7 +15,7 @@ from five kinds of component. Choosing between them is
 the most common design question here, and the axis that decides it is **when the
 content needs to be in context**.
 
-Today the corpus is 32 skills, 5 agents, 47 rules, a hooks module in every
+Today the corpus is 35 skills, 5 agents, 49 rules, a hooks module in every
 plugin, command hooks in two, and one workflow.
 
 ## The five kinds
@@ -29,7 +29,7 @@ anything long: rules are capped at 50 lines, and one that outgrows the cap is
 split by concern rather than trimmed.
 
 Because a rule is always paying, scope is the main lever. A `paths:` frontmatter
-list of globs restricts it to matching files; 21 of the 47 rules are scoped this
+list of globs restricts it to matching files; 21 of the 49 rules are scoped this
 way, and only genuinely universal concerns — style, security, workflow — are left
 repo-wide. Rules are directives, not explanations: rationale is folded into the
 instruction where it changes how the rule applies, and dropped where it does not.
@@ -50,6 +50,11 @@ described in the [orchestration overview](../orchestration/overview.md): a human
 authorisation gate, a procedure that only makes sense once the human has done
 something out of band, or reference prose nobody invokes at all, kept off every
 agent's skill listing because it is there to be preloaded.
+
+`user-invocable: false` restricts the opposite caller: it hides a skill from the
+user's `/` menu while leaving it to the model. It is for reference material the
+model loads as part of another skill's work, and that a user has no reason to run
+as a command.
 
 The common failure is writing as a skill what a rule should carry. A skill that
 must fire *reliably* on some trigger is only as reliable as the model's decision to
@@ -118,6 +123,54 @@ The harness also exposes every plugin workflow as a user-invocable
 equivalent to withhold it. A workflow meant only as a skill's engine therefore
 guards itself: `review-fanout` throws unless it receives a mode argument that
 only its skill supplies.
+
+## Work items and change requests: flows and hosting mechanics
+
+A **tracker** holds a project's work items and a **forge** hosts its code, and one
+project can use a different system for each. Work item handling is split along
+that line, as
+[ADR-0011](0011-dispatch-work-item-operations-through-a-per-tracker-skill.md)
+decides. `zantarix` holds the flows — `get-work-item-context`,
+`implement-work-item`, `rescope-work-item`, `create-work-item`, and the hidden
+`write-work-item` that the last two end in — and each tracker plugin holds its
+tracker's mechanics in one hidden reference skill, `<tracker>:work-items`, that
+answers the operations the flows name. `gitlab` splits its operations across one
+file each behind an index, and `github` keeps them in a single file.
+[Work Item Tracker Contract](work-item-tracker-contract.md) carries the contract
+between the two sides.
+
+The judgment rules sit on the same line. `hosting`, `work-item-links`,
+`child-work-items`, `work-item-stages`, and `work-item-auto-close` are `zantarix`
+rules that hold for every tracker, and `gitlab` keeps the rules whose judgment is GitLab's own, such as its
+reference sigils. `hosting` finds both the tracker and the forge, reading first a
+project's own statement in `.claude/rules/project-hosting.md`, which
+`/zantarix:init` writes. This repository's file names GitHub as both.
+
+Because each tracker skill cites those rules, `github` and `gitlab` list `zantarix`
+under `dependencies` beside `rules`, so installing either installs `zantarix` too.
+The commit and request-opening skills take any closing text from the tracker's
+`auto-close` operation rather than writing their own.
+
+Forges follow the same pattern for change requests, as
+[ADR-0012](0012-dispatch-change-request-operations-through-a-per-forge-skill.md)
+decides. Each forge plugin holds one hidden reference skill,
+`<forge>:change-requests`, with three operations: `open`, which hands over to the
+forge's user-facing request skill — `github:create-pull-request` or
+`gitlab:create-merge-request` — `review-comments`, and `post-review`. `upstream`
+opens a change request through `open` and names no forge, and both request skills
+post a session review through `post-review`: GitHub as one inline review, GitLab
+as one batched draft-note review. [Change Request Contract](change-request-contract.md)
+carries that contract. Any other request to a forge follows the forge plugin's
+own rules.
+
+A skill can draw on both kinds at once. `upstream`, for one, resolves the forge
+for its change request while the commit it makes takes closing text from the
+tracker.
+
+ADR-0011 and ADR-0012 are Accepted and built: flows reach a tracker only through
+its `work-items` skill and a forge's change requests only through its
+`change-requests` skill. The `github` and `gitlab` skills and rules that held
+these mechanics before are gone.
 
 ## How any of it reaches a consumer
 

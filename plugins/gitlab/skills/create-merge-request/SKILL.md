@@ -2,8 +2,8 @@
 name: create-merge-request
 description: |-
   Create a GitLab merge request for the current branch, describing the changes made.
-  Adds a `Closes #N` line when the work implements a work item.
-  If /zantarix:review was run in this session and the session folder is known, posts the review to the MR as a batched draft-note review via the `gitlab:post-mr-review` skill.
+  Adds the tracker's closing text when the work implements a work item.
+  If /zantarix:review was run in this session and the session folder is known, posts the review to the MR as a batched draft-note review through the `post-review` operation of `gitlab:change-requests`.
   Use proactively whenever the user asks to create an MR or merge request.
 ---
 
@@ -59,15 +59,15 @@ Use this to draft the MR title and body:
 - **Title**: Use the single commit's subject if there is only one; otherwise write a short summary that captures the overall theme.
 - **Summary**: 2–4 bullet points describing what changed and why.
 - **Test plan**: A brief markdown checklist of what was tested or verified (e.g. ran verify, reviewed output).
-- **Closes**: If this MR implements a specific work item, include a `Closes #N` line in the body so GitLab auto-closes the work item on merge. Infer the work item number from the plan or context — the user's request, the branch name, or earlier conversation. Omit if no work item is clearly associated.
+- **Closes**: If this MR implements a specific work item, follow the `work-item-auto-close` rule with GitLab as the forge. Add the closing text that the tracker's `auto-close` operation gives. Find the work item from the plan or context — the user's request, the branch name, or earlier conversation. Omit if no work item is clearly associated, or if the answer is "none".
 
 ## Step 4: Check for a session review
 
 Check whether `/zantarix:review` was run earlier in this conversation and the session folder path is already known from context (e.g. `.reviews/2026-05-29-200316/`). Do **not** scan the filesystem — `.reviews/` accumulates folders from many branches and sessions, so a filesystem search would pick up stale reviews.
 
-If the session folder is known, the review is at `<session>/review.md`. Read its full contents — they will be handed to the `gitlab:post-mr-review` skill for posting after MR creation.
+If the session folder is known, the review is at `<session>/review.md`. Read its full contents — they will be handed to the `post-review` operation for posting after MR creation.
 
-If no session folder is known from this conversation, skip the comment step entirely.
+If no session folder is known from this conversation, skip the review step entirely.
 
 ## Step 5: Create the MR
 
@@ -89,7 +89,7 @@ mcp__gitlab__manage_merge_request
 
     - [ ] <item>
 
-    Closes #<number>  ← replace with actual work item number; omit this line entirely if no work item is associated
+    <closing text>  ← from the auto-close operation; omit this line entirely if there is none
 
     ---
     :robot: Submitted by Claude Code on behalf of this user.
@@ -97,10 +97,10 @@ mcp__gitlab__manage_merge_request
 
 Record the `iid` and `web_url` from the response.
 
-## Step 6: Post the review as a comment (if found)
+## Step 6: Post the review (if found)
 
-If a `review.md` was found in Step 4, post it to the new MR using the `/gitlab:post-mr-review` skill.
+If a `review.md` was found in Step 4, load the `gitlab:change-requests` skill with the Skill tool and follow its `post-review` operation. Pass the project path, the new MR IID, and the `<session>/review.md` path.
 
 ## Step 7: Report to the user
 
-Report the MR URL and IID. If a review comment was posted, mention it. If there were Minor/Suggestions findings in the review that were not actioned, highlight them here so the user is aware.
+Report the MR URL and IID. If a review was posted, mention it. If there were Minor/Suggestions findings in the review that were not actioned, highlight them here so the user is aware.

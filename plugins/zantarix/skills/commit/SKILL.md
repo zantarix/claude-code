@@ -18,6 +18,7 @@ Commit the current changes following this project's standards. Perform the steps
    - Use the imperative mood in the subject line (e.g. "Add", "Fix", "Refactor").
    - Keep the subject line under 72 characters.
    - If the change is non-trivial, add a blank line followed by a short body.
+   - If the change belongs to a work item, follow the `work-item-auto-close` rule. It decides whether the message may name the work item, and whether it needs a closing footer above the `Assisted-By` trailer.
 
 5. **Commit** using a HEREDOC to preserve formatting. Fill in `{{MODEL_NAME}}` with your own display name and version (e.g. `Claude Sonnet 5`, `Claude Opus 4.8`), taken from your system prompt's model identification — never the bare word `Claude`:
 

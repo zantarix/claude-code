@@ -1,18 +1,8 @@
----
-name: custom-work-item-types
-description: |-
-  Create a GitLab work item of a custom type that the MCP enum doesn't support —
-  Bug, Ticket, or Tracker — or convert an existing work item to another type. Use when
-  creating one of these types or changing an existing item's type.
----
+# GitLab work item types
 
-Create GitLab work items of custom types, or change the type of a work item. The `workItemType` enum of `mcp__gitlab__manage_work_item` accepts only built-in types (`ISSUE`, `TASK`, `EPIC`, `INCIDENT`, …). Use the MCP for those. Custom types and type changes need `glab api graphql`.
+The `workItemType` enum of `mcp__gitlab__manage_work_item` accepts only built-in types. Custom types and type changes need `glab api graphql`.
 
-## Look up type GIDs
-
-```sh
-glab api graphql -f query='query { namespace(fullPath: "NAMESPACE_PATH") { workItemTypes { nodes { id name } } } }'
-```
+## Type GIDs
 
 Known GIDs for this organisation (valid across all projects):
 
@@ -24,19 +14,25 @@ Known GIDs for this organisation (valid across all projects):
 - `Ticket` → `gid://gitlab/WorkItems::Type/9`
 - `Tracker` → `gid://gitlab/WorkItems::Type/1100`
 
-## Create a custom-typed work item
+For another namespace, list its types with `mcp__gitlab__browse_work_items` (action `list_types`), or with:
+
+```sh
+glab api graphql -f query='query { namespace(fullPath: "NAMESPACE_PATH") { workItemTypes { nodes { id name } } } }'
+```
+
+## Create a work item of a custom type
 
 ```sh
 glab api graphql -f query='mutation { workItemCreate(input: {
   namespacePath: "NAMESPACE",
   workItemTypeId: "gid://gitlab/WorkItems::Type/1114",
   title: "Title here"
-}) { errors workItem { iid workItemType { name } } } }'
+}) { errors workItem { id iid webUrl workItemType { name } } } }'
 ```
 
-After the create, use the MCP for all other changes: description, labels, links, and comments.
+After the create, use the MCP for all other changes. See [update.md](update.md), [links.md](links.md), and [comments.md](comments.md).
 
-## Change an existing work item's type
+## Change the type of a work item
 
 Use `workItemConvert`, not `workItemUpdate`. `WorkItemUpdateInput` does not accept `workItemTypeId`.
 
@@ -50,4 +46,4 @@ glab api graphql -f query='mutation { workItemConvert(input: {
 GitLab refuses some conversions. Read `errors` and report the refusal to the user. Known refusals:
 
 - A work item with a parent cannot become a `Bug`. Ask the user whether to remove the parent or keep the type.
-- A conversion to `Ticket` failed from an `Incident` with "Work items cannot be converted to Ticket".
+- A conversion to `Ticket` from an `Incident` failed with "Work items cannot be converted to Ticket".

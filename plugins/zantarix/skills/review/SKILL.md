@@ -102,7 +102,7 @@ to `.reviews/<session>/workflow-output.json`) if you obtained the result some ot
 
 The script writes each `auditFiles[i].content` to `auditFiles[i].path` and `reviewMd` **verbatim**
 to `.reviews/<session>/review.md` — the latter is generated deterministically and is consumed
-downstream by `create-pull-request` / `post-mr-review`, so it must not be reformatted or
+downstream by the forge's `post-review` operation, so it must not be reformatted or
 re-classified. The script's stdout lists every file it wrote.
 
 **Fail loud on failed reviews.** The script also prints any `failed` `(reviewer, chunk)` pairs —

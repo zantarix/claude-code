@@ -38,3 +38,15 @@ Admitted by [ADR-0007](knowledge/0007-track-specification-conformance-in-status.
 Content whose purpose is to correct an agent's in-the-moment judgment is loaded by something other than that judgment: the agent's prompt, a preloaded skill, or a rule the harness puts in scope. Placing it behind a skill the agent must decide it needs is foreclosed, and prompt size is not grounds for the split. Material fired by something checkable against the world, rather than by a trigger the agent has to recognise, stays eligible for an on-demand skill.
 
 Admitted by [ADR-0008](components/0008-keep-judgment-correcting-content-out-of-on-demand-skills.md).
+
+## Work items reach a tracker only through its `work-items` skill
+
+Flows that act on a project's own work items hold no knowledge of any tracker. They reach one only through the operations of that tracker's `<tracker>:work-items` skill. Per-tracker branches inside flow skills are foreclosed, and so is taking the tracker from the forge's remote. A tracker the project states is honoured or refused: if no `work-items` skill serves it, the operation is refused and is never routed to another tracker's skill or to the tracker's own tools. A tracker plugin is not usable without the `zantarix` plugin.
+
+Admitted by [ADR-0011](components/0011-dispatch-work-item-operations-through-a-per-tracker-skill.md).
+
+## Change requests reach a forge only through its `change-requests` skill
+
+A skill outside a forge plugin that opens a change request, or reads or posts its review, holds no knowledge of any forge. It reaches one only through the operations of that forge's `<forge>:change-requests` skill. Forge-named branches in such skills are foreclosed. A forge the project states is honoured or refused: if no `change-requests` skill serves it, every request to that forge is refused and is never routed to another forge's skill or to the forge's own tools. A forge plugin is not usable without the `zantarix` plugin.
+
+Admitted by [ADR-0012](components/0012-dispatch-change-request-operations-through-a-per-forge-skill.md).

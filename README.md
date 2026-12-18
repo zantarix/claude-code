@@ -24,7 +24,7 @@ Register this marketplace and enable the plugins you need in your project's `.cl
 }
 ```
 
-Enable only the plugins relevant to the project — e.g. a Rust service adds `"rust@zantarix": true`; a ReScript app adds `"rescript@zantarix": true`. Pick **one** of `github`/`gitlab` to match where the project is hosted. Plugin keys are `<plugin>@zantarix` (the `@zantarix` suffix is the marketplace name).
+Enable only the plugins relevant to the project — e.g. a Rust service adds `"rust@zantarix": true`; a ReScript app adds `"rescript@zantarix": true`. Enable the `github` or `gitlab` plugin for the project's forge and for its tracker. A project with a GitHub forge and a GitLab tracker needs both. Both plugins depend on `zantarix`, so they install it. Plugin keys are `<plugin>@zantarix` (the `@zantarix` suffix is the marketplace name).
 
 ### Rules
 
@@ -57,11 +57,13 @@ General-purpose skills, agents, and rules for all Zantarix projects.
 | Skill | `architecture-vocabulary` | The ubiquitous language of the architecture-documentation regime (decision, constraint, current truth, conformance gap, living-tier terms); preloaded into the curator and reviewer, never invoked |
 | Skill | `capture-eval-case` | Human-invoked: capture the current session (transcript, repo state, edits, environment, instructions) as a raw private bundle for building an eval case, cut at the point of invocation; read-only on every repo |
 | Skill | `commit` | Verify and commit staged/unstaged changes with a well-crafted Conventional Commit message |
+| Skill | `create-work-item` | Check a request against the code, explore it with the user via `deep-dive`, then create the work item through `write-work-item` |
 | Skill | `deep-dive` | Interview the user one question at a time to reach a shared understanding of an ambiguous topic, decision, or finding; used by `plan-adr` and `review` |
 | Skill | `domain-modelling` | Build and sharpen a project's domain model — pin down terminology and ubiquitous language as the design evolves |
-| Skill | `implement-work-item` | Take a work item reference to completion — fetch the work item, clarify intent, then plan or implement; plan includes the work item number so PR/MR creation can emit `Closes #N` |
+| Skill | `get-work-item-context` | Read-only: fetch a work item from any tracker with its comments, fields, and linked items, and report the context to the caller; used by `implement-work-item` and `rescope-work-item` |
+| Skill | `implement-work-item` | Take a work item reference to completion — fetch the work item, clarify intent, then plan or implement; plan names the work item so PR/MR creation can add the tracker's closing text |
 | Skill | `implement-ticket` | Deprecated alias for `implement-work-item`; hidden from the model and kept so existing `/zantarix:implement-ticket` calls work |
-| Skill | `init` | Audit the repository and write or update `CLAUDE.md` so future runs start with project context |
+| Skill | `init` | Audit the repository, record its forge and tracker in `.claude/rules/project-hosting.md`, and write or update `CLAUDE.md` so future runs start with project context |
 | Skill | `materiality-gate` | Shared materiality test for architecture-regime bundles — decides whether a change newly constrains the project (ADR) or proceeds as specification work; preloaded into the curator and reviewer |
 | Skill | `memory-reconciliation` | Triage accumulated project memories into discard / keep / promote-to-project-rule / promote-to-org-rule |
 | Skill | `okf-curate` | Author or revise one OKF concept, keeping its `index.md` and the bundle `log.md` in sync in one operation |
@@ -71,8 +73,10 @@ General-purpose skills, agents, and rules for all Zantarix projects.
 | Skill | `okf-migrate-adr` | One-time, human-invoked migration of an existing ADR library into an OKF bundle; must be run by the `architecture-curator` agent |
 | Skill | `okf-validate` | Read-only OKF conformance check — reports frontmatter/`type`, reserved-file, and broken-link issues; makes no changes |
 | Skill | `plan-adr` | Enter planning mode to scope a decision with the user (routing spec-work via the materiality gate), then delegate to `architecture-curator` to write the ADR |
+| Skill | `rescope-work-item` | Gather an existing work item's context and the relevant code, explore it with the user via `deep-dive`, then rewrite it through `write-work-item` |
 | Skill | `review` | Run all `*-reviewer` agents over the current changes — each proposes a partition suited to its own remit, then reviews its slices in parallel via a dynamic workflow — then fix critical/major findings in a single pass; stores all output under `.reviews/` |
-| Skill | `upstream` | Commit changes, push the branch, and open a pull/merge request in one flow |
+| Skill | `upstream` | Commit changes, push the branch, and open a change request in one flow, through the forge's `change-requests` skill |
+| Skill | `write-work-item` | Hidden: shared back half of `create-work-item` and `rescope-work-item` — owns the work item template, drafts, gets approval, and writes to the tracker |
 | Workflow | `review-fanout` | Reviewer fan-out driven by the `review` skill: each reviewer partitions the diff, reviews its slices, and the findings are collated into one report; not run directly |
 | Agent | `architecture-curator` | Sole writer of `docs/adr/` and `docs/architecture/` — ADRs plus, under the architecture-documentation regime, overviews, specifications, and the constraint ledger |
 | Agent | `architecture-reviewer` | Forward-facing review of architectural trajectory and the architecture-regime materiality gate; reads all project specifics from the bundle |
@@ -83,7 +87,9 @@ General-purpose skills, agents, and rules for all Zantarix projects.
 | Rule | `architecture-review` | Mandates a pre-acceptance `architecture-reviewer` review of every ADR (arms the curator's rule-mandated review step) |
 | Rule | `agent-role` | Defines Claude's role as an adversarial pair-programming partner |
 | Rule | `changesets` | Changeset policy: always add a changeset for any releasable change |
+| Rule | `child-work-items` | Record a work item's pre-work as child work items, not prose, through the tracker's `work-items` skill |
 | Rule | `git-workflow` | Prefer cherry-pick over merge commit when integrating a finished branch into `main` |
+| Rule | `hosting` | Find the tracker and the forge (reference form, project statement such as `.claude/rules/project-hosting.md`, remote or single plugin, ask); send work item operations to the tracker's `work-items` skill and change request operations to the forge's `change-requests` skill |
 | Rule | `investigation` | Never claim "known issue" without evidence — bisect first to rule out self-introduced regressions |
 | Rule | `memory-feedback` | Write feedback memories as generalized rules, not session-specific notes; reframe narrow entries rather than discarding them |
 | Rule | `nix` | Nix flakes and direnv guidance for development environments, including dev shell lifecycle |
@@ -94,6 +100,9 @@ General-purpose skills, agents, and rules for all Zantarix projects.
 | Rule | `rules` | Project vs. organisation rule ownership, the 50-line cap, and `paths:` scoping conventions |
 | Rule | `ste` | Simplified Technical English writing conventions (word choice, verb forms, voice, sentence and paragraph limits) |
 | Rule | `testing` | Test conventions |
+| Rule | `work-item-auto-close` | Get closing text and the mention rule for commits and PRs/MRs from the tracker's `auto-close` operation; never write `Closes #N` from habit |
+| Rule | `work-item-links` | Record relationships between work items as native links, not prose, through the tracker's `work-items` skill |
+| Rule | `work-item-stages` | Keep a work item's stage matched to the work, in tracker-neutral stage names; never move backwards; `wont-do` only on user direction |
 | Rule | `tmp` | Prefer `.tmp/` inside the repo over `/tmp` for scratch artefacts |
 | Rule | `workflow` | Coding discipline |
 | Hook | `register` | Hands the plugin's `rules/` to the `rules` plugin at session start |
@@ -104,8 +113,9 @@ Skills, agents, and rules for GitHub projects.
 
 | Type | Name | Description |
 | ------ | ------ | ------------- |
-| Skill | `create-pull-request` | Create a GitHub PR for the current branch; adds `Closes #N` when the work implements a work item; posts the review.md file verbatim as a comment if the session folder is known |
-| Skill | `pr-review-comments` | Fetch open PR review thread comments with resolution status for the current branch |
+| Skill | `create-pull-request` | Create a GitHub PR for the current branch; adds the tracker's closing text when the work implements a work item; posts the review as one inline review through `change-requests` if the session folder is known |
+| Skill | `change-requests` | Hidden reference skill: GitHub forge mechanics for pull requests (open, review-comments, post-review); replaces `pr-review-comments` |
+| Skill | `work-items` | Hidden reference skill: GitHub tracker mechanics for issues (fetch, create, update, types, links, comments, status, auto-close) |
 | Rule | `github-actions` | Requires pinning GitHub Actions to commit SHAs |
 | Rule | `pr` | Always invoke the `github:create-pull-request` skill rather than calling `gh pr create` directly |
 | Hook | `register` | Hands the plugin's `rules/` to the `rules` plugin at session start |
@@ -116,24 +126,14 @@ Skills, agents, and rules for GitLab projects. Uses the [GitLab MCP server](http
 
 | Type | Name | Description |
 | ------ | ------ | ------------- |
-| Skill | `create-merge-request` | Create a GitLab MR for the current branch; adds `Closes #N` when the work implements a work item; posts the review as a batched draft-note review via `post-mr-review` if the session folder is known |
-| Skill | `post-mr-review` | Reconcile a prior code review against the current branch state and publish it to the GitLab MR as a single batched review: inline diff comments for in-diff findings, summary comment for the rest |
-| Skill | `mr-review-comments` | Fetch open MR review comments and discussion threads (diff and general) with resolution status for the current branch |
-| Skill | `create-child-task` | Create pre-work as child `Task` work items parented to a work item |
-| Skill | `custom-work-item-types` | Create custom-typed work items (Bug/Ticket/Tracker) or change a work item's type via `glab api graphql`; carries this org's type GIDs |
-| Skill | `link-work-items` | Link two work items (related / blocks / blocked-by) via the relationship API |
-| Skill | `set-work-item-status` | Set a work item's native status field (`Triage` → `To do` → `In progress` → `Done`, plus `Blocked`); `Done` via the MCP, other values via `glab` |
-| Rule | `child-task-work-items` | Track work item pre-work as child `Task`s via the `gitlab:create-child-task` skill rather than bullet points in the description |
-| Rule | `commit-closes-work-item` | Add a `Closes #N` commit footer when a commit completes a work item; a `(#N)` subject reference alone does not close it |
-| Rule | `custom-work-item-types` | Custom types (Bug/Ticket/Tracker) and type changes need the `gitlab:custom-work-item-types` skill |
+| Skill | `create-merge-request` | Create a GitLab MR for the current branch; adds the tracker's closing text when the work implements a work item; posts the review as a batched draft-note review through `change-requests` if the session folder is known |
+| Skill | `change-requests` | Hidden reference skill: GitLab forge mechanics for merge requests (open, review-comments, post-review), one file per operation; replaces `post-mr-review` and `mr-review-comments` |
+| Skill | `work-items` | Hidden reference skill: GitLab tracker mechanics for work items (fetch, create, update, types, links, comments, status, auto-close), one file per operation; replaces `create-child-task`, `custom-work-item-types`, `link-work-items`, and `set-work-item-status` |
 | Rule | `gitlab-ci` | Requires pinning GitLab CI includes/components and Docker images to immutable SHAs |
-| Rule | `glab-api-gotchas` | MCP/`glab api` traps: comment on a work item by IID, not global ID; Epic comments need GraphQL; `@file` bodies need `--field`, not `-f` |
+| Rule | `glab-api-gotchas` | `glab api` needs `--field`, not `-f`, for an `@file` body |
 | Rule | `mr` | Always invoke the `gitlab:create-merge-request` skill rather than reaching for MCP or `glab` directly |
-| Rule | `prefer-gitlab-mcp` | Use `mcp__gitlab__*` tools for all GitLab operations; lists the few that still need `glab`; never raw `curl` |
+| Rule | `prefer-gitlab-mcp` | Use `mcp__gitlab__*` tools for all GitLab operations; send work item operations to `gitlab:work-items`; never raw `curl` |
 | Rule | `ref-notation` | Honour GitLab reference sigils: `#N` = issue, `!N` = MR, `&N` = epic |
-| Rule | `status` | Keep work item status current (`Triage` → `To do` → `In progress` → `Done`, with `Blocked` as a side state) |
-| Rule | `terminology` | "Work item" is the umbrella term (Issue/Task/custom types); default to work-item APIs over legacy `/issues` endpoints |
-| Rule | `work-item-links` | Link related work items via the `gitlab:link-work-items` skill rather than naming them in prose |
 | Hook | `register` | Hands the plugin's `rules/` to the `rules` plugin at session start |
 
 ### `rescript`

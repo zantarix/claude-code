@@ -12,11 +12,16 @@ description: |-
 ## Task
 
 1. Read the current `.claude/CLAUDE.md`, if it exists, in order to preserve any custom sections
-2. Check for any README.md files in the repository and read them as an initial point of context
-3. Read a sampling of any documentation you find which appears most relevant to the high level architecture
-4. Scan any obvious source code folders and probe into them briefly
-5. Write an updated `.claude/CLAUDE.md` to the root of the working folder. After writing, read back your work and review it to make sure that formatting and other important details are correct.
-6. Give a brief summary to the user about what has changed
+2. Record the project's hosting in `.claude/rules/project-hosting.md`, in the form that the `hosting` rule gives. Other skills rely on it to find the tracker and the forge.
+   * If the file exists and names both the forge and the tracker, leave it and go to step 3.
+   * Otherwise, find each missing value. If `CLAUDE.md` or another rule states it, move that statement into the file and remove it from the old place.
+   * For a value that is still missing, propose a forge from the `origin` remote, and a tracker equal to the forge.
+   * Confirm each proposed value with the user before you write the file. Ask for any value you cannot find.
+3. Check for any README.md files in the repository and read them as an initial point of context
+4. Read a sampling of any documentation you find which appears most relevant to the high level architecture
+5. Scan any obvious source code folders and probe into them briefly
+6. Write an updated `.claude/CLAUDE.md` to the root of the working folder. After writing, read back your work and review it to make sure that formatting and other important details are correct.
+7. Give a brief summary to the user about what has changed
 
 When writing `CLAUDE.md`, consider the full scope of project rules as well. `CLAUDE.md` must only contain high level details of the project, it's structure, and things that affect the project as a whole. Details about specific sections of the project should be covered by rules or skills which can be scoped to specific sets of files in the project. Do not include file listings at all.
 

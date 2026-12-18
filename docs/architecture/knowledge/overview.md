@@ -71,7 +71,7 @@ the requirement that ratification be interactive, the reading a specification's
 `status` carries, and the rule keeping judgment-correcting content loaded rather
 than on demand. Themes are `orchestration/`, `knowledge/`, and `components/`;
 cross-links within the bundle are relative. One
-specification, the [ticket-to-merge workflow](../ticket-workflow.md), sits at the
+specification, the [work-item-to-merge workflow](../work-item-workflow.md), sits at the
 bundle root instead of inside a theme: its subject runs across skills, rules, and
 several plugins, so filing it under any one theme misdescribed it.
 
@@ -131,7 +131,7 @@ made and implemented without a record.
 **The corpus's silence therefore does not mean a question is open.** In a mature
 bundle an unadmitted constraint is usually one nobody has committed to; here it is
 as often one committed to before there was anywhere to write it down. The
-[ticket-to-merge workflow](../ticket-workflow.md) names several: the
+[work-item-to-merge workflow](../work-item-workflow.md) names several: the
 prohibition on reading the codebase before planning, the ordering of intake, the
 planning fork. Each is enforced and none is admitted.
 
