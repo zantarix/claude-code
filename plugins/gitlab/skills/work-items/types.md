@@ -4,7 +4,7 @@ The `workItemType` enum of `mcp__gitlab__manage_work_item` accepts only built-in
 
 ## Type GIDs
 
-Known GIDs for this organisation (valid across all projects):
+Known GIDs for the `zantarix` top-level group (valid across all projects):
 
 - `Bug` → `gid://gitlab/WorkItems::Type/1114`
 - `Epic` → `gid://gitlab/WorkItems::Type/8`
