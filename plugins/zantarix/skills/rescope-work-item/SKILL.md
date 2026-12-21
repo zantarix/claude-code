@@ -33,7 +33,9 @@ Invoke the `zantarix:deep-dive` skill via the Skill tool. Pass the work item con
 - whether the work item should be split, and how;
 - the labels and fields the work item should carry.
 
-Wait for `zantarix:deep-dive` to report back the confirmed shared understanding before continuing.
+Tell `zantarix:deep-dive` to skip its closing summary. The draft in `zantarix:write-work-item` confirms the understanding with the user.
+
+Wait for `zantarix:deep-dive` to report back the shared understanding before continuing.
 
 ## Step 4: Write the work item
 

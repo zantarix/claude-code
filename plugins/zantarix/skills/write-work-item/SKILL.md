@@ -4,7 +4,7 @@ description: |-
   Shared back half of `create-work-item` and `rescope-work-item`: draft a work
   item to the shared template, get the user's approval, and write it to the
   tracker as a new work item or as a rewrite of an existing one. Invoke it only
-  from those skills, after their deep-dive confirms a shared understanding.
+  from those skills, after their deep-dive reaches a shared understanding.
 user-invocable: false
 ---
 
@@ -12,7 +12,7 @@ Draft, confirm, and write a work item. $ARGUMENTS holds the existing work item r
 
 Before you start, the conversation must hold:
 
-- the shared understanding that the caller's `zantarix:deep-dive` confirmed
+- the shared understanding that the caller's `zantarix:deep-dive` reported
 - the caller's codebase findings
 - for a rewrite, the `zantarix:get-work-item-context` report of the existing work item
 
@@ -35,7 +35,7 @@ Write the draft to a file in the scratchpad directory.
 
 ## Step 2: Confirm with the user
 
-The write changes shared, outward-facing content. Show the user:
+The write changes shared, outward-facing content. This step also confirms the shared understanding: the deep-dive skipped its own summary. Show the user:
 
 - the proposed title and description in full
 - every field and label you will set. For a rewrite, show a before/after table of every field and label you will change.
@@ -43,7 +43,13 @@ The write changes shared, outward-facing content. Show the user:
 - each proposed child work item, with its title
 - for a rewrite, any inline media or rich content in the old description that the rewrite will drop
 
-Ask for explicit approval. Apply the user's corrections and show the draft again until they approve it. If they decline, stop without writing anything.
+Ask for explicit approval. Invite the user to raise anything that the deep-dive did not address.
+
+- If the user raises a new point that needs a decision, settle it with them one question at a time, as `zantarix:deep-dive` does.
+- Apply each correction or decision as an edit to the draft file. Do not write the draft again from the start.
+- Show the updated draft again. Repeat until the user approves it.
+
+If they decline, stop without writing anything.
 
 ## Step 3: Write
 

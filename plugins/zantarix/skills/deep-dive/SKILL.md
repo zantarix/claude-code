@@ -13,7 +13,7 @@ During the dialog:
 - Ask questions one at a time, waiting for the user's answer before continuing. Asking multiple questions at once is bewildering.
 - If a fact can be found by exploring the environment (filesystem, tools, etc.), look it up rather than asking the user. The decisions, though, are theirs — put each one to them and wait for their answer.
 - Propose options where relevant and push back on choices that seem contradictory or likely to lead to a worse outcome.
-- Summarise the agreed understanding back to the user before concluding, and confirm they are happy with it.
-- Do not act on the decision until the user confirms the shared understanding — reaching it is this skill's job, not implementing it.
+- Summarise the agreed understanding back to the user before concluding, and confirm they are happy with it. Skip this step when the invoking skill says a later step of its own confirms the understanding with the user.
+- Do not act on the decision until the user confirms the shared understanding, here or in the invoking skill's later step — reaching it is this skill's job, not implementing it.
 
-Once confirmed, report the shared understanding back to whatever invoked this skill (another skill's workflow, an implementation plan, or the user directly) so it can proceed with the next step.
+Once confirmed, or once the dialog ends when the summary step is skipped, report the shared understanding back to whatever invoked this skill (another skill's workflow, an implementation plan, or the user directly) so it can proceed with the next step.
